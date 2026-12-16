@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Analyst Basics Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;color:#1f2937;font:18px/1.55 system-ui,Segoe UI,Arial,sans-serif;padding:20px 16px}
+.box{max-width:720px;margin:auto;background:#fff;border-radius:16px;padding:26px;box-shadow:0 4px 20px #0000000f}
+h1{color:#1e40af;line-height:1.25;margin:.2em 0}
+h2{font-size:1.2em;line-height:1.4}
+.tag{font-size:.8em;color:#64748b;font-weight:600}
+.bar{height:8px;background:#e2e8f0;border-radius:9px;margin:10px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:#2563eb}
+button{font:inherit;cursor:pointer;border-radius:10px}
+.opt{display:block;width:100%;text-align:left;margin:10px 0;padding:12px 14px;background:#fff;color:inherit;border:2px solid #e2e8f0}
+.opt:not(:disabled):hover{border-color:#2563eb}
+.opt:disabled{cursor:default}
+.opt.right{background:#dcfce7;border-color:#16a34a}
+.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.why{background:#eff6ff;border-left:4px solid #2563eb;padding:12px 14px;border-radius:8px;margin:16px 0}
+.btn{background:#2563eb;color:#fff;border:0;padding:12px 24px;margin-top:10px;font-weight:600}
+.score{font-size:3.2em;font-weight:700;color:#1e40af;text-align:center}
+.miss{border-top:1px solid #e2e8f0;padding:12px 0;font-size:.92em}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div class="box" id="app"></div>
+<script>
+const Q = [
+["Data basics","What is the main job of a data analyst?",["Turning data into useful information for decisions","Repairing computer hardware","Designing company logos","Installing network cables"],"An analyst collects, cleans and studies data so that people can make better decisions."],
+["Data basics","Which of these is structured data?",["A table of sales in Excel","A voice recording","A holiday video","A handwritten letter"],"Structured data is arranged in fixed rows and columns."],
+["Data basics","'Blood group (A, B, AB, O)' is which type of data?",["Categorical (nominal)","Continuous","Discrete numeric","Ratio"],"Blood groups are names of categories with no natural order."],
+["Process","A shop owner says sales are falling. What should the analyst do first?",["Define the problem clearly","Build a dashboard","Train a machine learning model","Delete old records"],"If the question is unclear, even perfect charts may answer the wrong thing."],
+["Cleaning","The same customer order appears three times in a dataset. What is the right action?",["Confirm they are duplicates, then keep one","Add the three amounts together","Delete the whole dataset","Ignore it"],"True duplicates inflate totals. Check first, because a customer may really have ordered three times."],
+["Cleaning","A numeric column has missing values and some extreme values. Which fill value is usually safer?",["Median","Mean","Maximum","Minimum"],"The median is affected much less by extreme values than the mean. Always check why values are missing too."],
+["Statistics","Monthly salaries (in thousand rupees) are 20, 22, 25, 28, 205. What is the median?",["25","60","28","205"],"The median is the middle value: 25. The mean is 60, pulled up by the single salary of 205."],
+["Statistics","What does a large standard deviation tell you?",["Values are widely spread around the mean","There are many columns","The data has no errors","All values are nearly equal"],"Standard deviation measures how far values typically lie from the mean."],
+["Statistics","Ice cream sales and drowning cases rise in the same months. What is the best conclusion?",["They are correlated, and hot weather may explain both","Ice cream causes drowning","Drowning increases ice cream sales","The data must be fake"],"Correlation does not prove causation. A third factor can drive both."],
+["Tools","Which SQL clause keeps only the rows where city is 'Latur'?",["WHERE","ORDER BY","GROUP BY","SELECT"],"WHERE filters rows, for example: SELECT * FROM shops WHERE city = 'Latur';"],
+["Tools","In Excel, which feature quickly summarises total sales by region?",["Pivot Table","Spell Check","Freeze Panes","Page Layout"],"A Pivot Table groups rows and calculates totals, counts or averages."],
+["Tools","Which Python library is most commonly used to work with tables of data?",["Pandas","Pygame","Flask","Tkinter"],"Pandas provides the DataFrame, a table you can clean, filter and summarise."],
+["Visualisation","You want to show how website visitors changed over 12 months. Which chart fits best?",["Line chart","Pie chart","Word cloud","Venn diagram"],"Line charts are best for showing a trend over time."],
+["Visualisation","A bar chart of two products' sales starts its axis at 95 instead of 0. What is the risk?",["A small difference looks very large","The bars cannot be coloured","The data gets deleted","There is no risk"],"We compare bars by their length, so cutting the axis exaggerates differences."],
+["Ethics","A loan approval model learned from past data in which women were unfairly rejected. What may happen?",["The model may repeat the same unfair pattern","The model will automatically become fair","Bias disappears with more computing power","Nothing, because computers are neutral"],"Bias in the data becomes bias in the results. Analysts must check outcomes across groups."]
+];
+const app = document.getElementById('app');
+let i, score, missed;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const btn = (text, fn) => { const b = el('button', text, 'btn'); b.onclick = fn; return b; };
+function home(){
+  app.replaceChildren(
+    el('div','BSc (Data Science) TY','tag'),
+    el('h1','Data Analyst Basics Quiz'),
+    el('p','15 questions, about 10 minutes. After each answer you will see why it is right.'),
+    el('p','Topics: data types, the analysis process, data cleaning, statistics, Excel, SQL, Python, charts and ethics.'),
+    el('p','No login needed. Nothing you do here is saved or sent anywhere.'),
+    btn('Start quiz', () => { i = 0; score = 0; missed = []; show(); }));
+}
+function show(){
+  const [topic, q, opts, why] = Q[i];
+  const bar = el('div',undefined,'bar'), fill = el('i');
+  fill.style.width = (i / Q.length * 100) + '%'; bar.append(fill);
+  app.replaceChildren(el('div',`Question ${i+1} of ${Q.length}  ·  ${topic}`,'tag'), bar, el('h2',q));
+  const order = opts.map((t,n) => [t,n]);
+  for (let k = order.length-1; k > 0; k--){ const j = Math.floor(Math.random()*(k+1)); [order[k],order[j]] = [order[j],order[k]]; }
+  const buttons = order.map(([t,n]) => {
+    const b = el('button',t,'opt'); b.dataset.n = n;
+    b.onclick = () => {
+      buttons.forEach(x => { x.disabled = true; if (x.dataset.n === '0'){ x.classList.add('right'); x.textContent += '  ✓'; } });
+      if (n === 0) score++; else { b.classList.add('wrong'); b.textContent += '  ✗'; missed.push(i); }
+      app.append(el('div',(n === 0 ? 'Correct. ' : 'Not quite. ') + why,'why'),
+        btn(i === Q.length-1 ? 'See my score' : 'Next question', () => { i++; i < Q.length ? show() : result(); }));
+    };
+    app.append(b); return b;
+  });
+  window.scrollTo(0,0);
+}
+function result(){
+  const msg = score >= 13 ? 'Excellent! You know the basics well.' : score >= 9 ? 'Good work. Revise the questions below.' : 'A good start. Read the explanations and try again.';
+  app.replaceChildren(el('h1','Your result','center'), el('div',`${score} / ${Q.length}`,'score'), el('p',msg,'center'));
+  if (missed.length){
+    app.append(el('h2','Questions to revise'));
+    missed.forEach(n => { const d = el('div',undefined,'miss'); d.append(el('b',Q[n][1]), el('div','Answer: ' + Q[n][2][0]), el('div',Q[n][3])); app.append(d); });
+  }
+  app.append(btn('Try again', home));
+  window.scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
